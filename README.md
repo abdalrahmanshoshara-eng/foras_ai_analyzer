@@ -1,335 +1,269 @@
-# محلل الفرص الذكي لمنصة فرص خضراء
+# محلل الفرص الذكي — Foras Khadra AI Opportunity Analyzer
 
-مشروع ويب صغير مبني بـ **Python + Django** يدمج ميزة ذكاء اصطناعي تساعد فريق المحتوى في منصة "فرص خضراء" على تحويل وصف فرصة طويل إلى بطاقة منظمة جاهزة للمراجعة والنشر.
+> ميزة ذكاء اصطناعي مدمجة في منصة **فرص خضراء** لتحويل وصف الفرصة الطويل إلى بطاقة منظمة جاهزة للنشر.
 
-الميزة المختارة من المهمة هي: **تصنيف/تلخيص تلقائي للفرص باستخدام AI**.
-
----
-
-## 1. فكرة المشروع
-
-بدلا من أن يقرأ محرر المحتوى وصفا طويلا لكل فرصة ثم يكتب الملخص والتصنيف والوسوم يدويا، يقوم هذا التطبيق بتحليل النص وإنتاج نتيجة منظمة تشمل:
-
-- عنوانا مقترحا للفرصة.
-- ملخصا قصيرا.
-- نوع الفرصة: منحة، تدريب، وظيفة، مسابقة، زمالة، تطوع، مؤتمر، أو أخرى.
-- وسوما مناسبة لتحسين البحث والتصفية.
-- الجمهور المستهدف.
-- الدول المذكورة.
-- الموعد النهائي إن وجد.
-- درجة الاستعجال.
-- شروط الأهلية.
-- خطوات التقديم.
-- سبب ملاءمة الفرصة لجمهور "فرص خضراء".
-- نسبة ثقة تقديرية.
+[![Python](https://img.shields.io/badge/Python-3.11+-blue)](https://python.org)
+[![Django](https://img.shields.io/badge/Django-5.2-green)](https://djangoproject.com)
+[![Gemini](https://img.shields.io/badge/Gemini_API-2.5_Flash-orange)](https://ai.google.dev)
+[![Tests](https://img.shields.io/badge/Tests-12%2F12_passing-brightgreen)](#تشغيل-الاختبارات)
 
 ---
 
-## 2. لماذا هذه الميزة مناسبة لمنصة فرص خضراء؟
+## 🎯 المشكلة التي يحلها المشروع
 
-منصة فرص خضراء تنشر عددا كبيرا من الفرص والمنح، وهذا يعني أن هناك حاجة مستمرة إلى تنظيم المحتوى بسرعة وبجودة ثابتة. هذه الميزة تقدم قيمة عملية لأنها:
+فريق المحتوى في منصة فرص خضراء يستقبل يومياً عشرات الفرص المكتوبة بأوصاف طويلة وغير منظمة.
+عملية قراءة كل فرصة واستخراج: النوع، الوسوم، الجمهور المستهدف، الموعد النهائي، والشروط — تستهلك وقتاً كبيراً وتحتمل أخطاء بشرية.
 
-1. تقلل وقت تحرير الفرص قبل نشرها.
-2. تساعد في توحيد شكل البيانات.
-3. تجعل البحث والتصفية أفضل عبر توليد وسوم وتصنيفات منظمة.
-4. تصلح كخطوة أولى قبل بناء ميزات أكبر مثل البحث الذكي أو التوصيات.
+**هذا المشروع يحل المشكلة** عبر تحليل الوصف تلقائياً باستخدام Gemini API وإنتاج بطاقة منظمة في ثوانٍ.
 
 ---
 
-## 3. المحاور والميزات المنفذة
+## ✨ ما ينتجه التطبيق
 
-### المحور الأول: تحليل النص
+| الحقل | الوصف |
+|-------|-------|
+| `title_suggestion` | عنوان مقترح جاهز للنشر |
+| `summary` | ملخص لا يتجاوز 500 حرف |
+| `opportunity_type` | منحة / تدريب / وظيفة / مسابقة / زمالة / تطوع / مؤتمر / أخرى |
+| `tags` | 3–8 وسوم ذات صلة |
+| `target_audience` | الجمهور المستهدف |
+| `countries` | الدول المذكورة في الفرصة |
+| `deadline` | الموعد النهائي للتقديم |
+| `urgency` | عاجلة / قريبة / متوسطة / غير محددة |
+| `eligibility` | شروط الأهلية |
+| `application_steps` | خطوات التقديم |
+| `why_relevant` | لماذا تناسب جمهور فرص خضراء |
+| `confidence` | درجة ثقة النموذج 0–100 |
 
-المستخدم يضع وصف الفرصة داخل واجهة الويب، ثم يرسل التطبيق النص إلى Backend مبني بـ Django.
+---
 
-### المحور الثاني: طبقة خدمة منظمة
+## 🏗️ التقنيات المستخدمة
 
-تم بناء Use Case مستقل باسم `OpportunityAnalyzerService` حتى لا تكون منطقية التحليل داخل الـ View مباشرة.
+| التقنية | الإصدار | الغرض |
+|---------|---------|-------|
+| Python | 3.11+ | لغة البرمجة الأساسية |
+| Django | 5.2 | إطار عمل الويب |
+| Pydantic | 2.x | التحقق من صحة البيانات وتعريف الـ Schema |
+| Google Gemini API | `google-genai 2.x` | نموذج الذكاء الاصطناعي |
+| Gunicorn | 23.x | WSGI server للإنتاج |
+| WhiteNoise | 6.9 | تقديم الملفات الثابتة في الإنتاج |
+| HTML/CSS/JS | — | واجهة مستخدم عربية RTL |
 
-المسار:
+---
 
-```text
-Frontend -> Django View -> OpportunityAnalyzerService -> AI Provider -> Structured JSON
+## 🧠 Design Patterns المستخدمة
+
+```
+analyzer/services/
+├── providers.py        ← Provider Pattern (AIProvider ABC)
+│                           MockAIProvider / GeminiAIProvider
+├── factory.py          ← Factory Pattern (get_ai_provider)
+├── analyzer_service.py ← Service Layer / Use Case
+├── schemas.py          ← Pydantic Schemas (DTO)
+├── prompt_builder.py   ← Builder Pattern
+└── exceptions.py       ← Custom Exception Hierarchy
 ```
 
-### المحور الثالث: مزود AI قابل للتبديل
+**لماذا هذا التصميم؟**
+- `AIProvider` كـ Abstract Base Class يجعل تبديل Gemini بأي مزود آخر ممكناً بدون تغيير سطر في الـ Views
+- `MockAIProvider` يتيح تشغيل كامل الاختبارات بدون API Key
+- طبقة `_normalize_analysis_payload()` تجعل استجابات Gemini المتفاوتة متوافقة مع الـ Schema الصارم
+- `Thin Views`: الـ Views مسؤولة فقط عن استقبال الطلب وإرجاع الاستجابة
 
-يوجد Interface عام باسم `AIProvider`، وتحته مزودان:
+---
 
-- `MockAIProvider`: يعمل بدون API Key للتجربة والاختبارات.
-- `GeminiAIProvider`: يدمج Gemini API فعليا عند وضع API Key.
+## 🗂️ بنية المشروع
 
-هذا التصميم يسمح بتبديل المزود لاحقا إلى OpenAI أو Claude أو Groq بدون تغيير الواجهة أو الـ View.
-
-### المحور الرابع: مخطط بيانات صارم
-
-تم استخدام Pydantic لتعريف شكل النتيجة المطلوبة ومنع المخرجات العشوائية.
-
-النتيجة يجب أن تطابق كلاس:
-
-```python
-OpportunityAnalysis
 ```
-
-وفي حال أعاد مزود الذكاء الاصطناعي JSON غير مطابق، يرجع التطبيق خطأ واضحا بدلا من عرض نتيجة خاطئة.
-
-### المحور الخامس: واجهة عربية RTL
-
-تم بناء واجهة عربية بسيطة واحترافية تدعم:
-
-- إدخال وصف الفرصة.
-- اختيار أمثلة تجريبية.
-- عرض بطاقة نتيجة منظمة.
-- عرض JSON الخام.
-- نسخ JSON.
-- رسائل خطأ واضحة.
-
-### المحور السادس: الاختبارات
-
-تمت إضافة اختبارات تغطي:
-
-- صحة مخطط الإدخال.
-- صحة مخطط النتيجة.
-- مزود Mock AI.
-- API Endpoint.
-- صفحة الواجهة.
-- حالات الخطأ مثل JSON غير صالح أو نص قصير.
-
----
-
-## 4. التقنيات المستخدمة
-
-- Python
-- Django
-- Pydantic
-- Google Gemini API
-- HTML
-- CSS
-- JavaScript
-- SQLite للتشغيل المحلي الافتراضي
-
----
-
-## 5. بنية المشروع
-
-```text
 foras_ai_analyzer/
-│
 ├── analyzer/
 │   ├── services/
-│   │   ├── analyzer_service.py
-│   │   ├── exceptions.py
-│   │   ├── factory.py
-│   │   ├── prompt_builder.py
-│   │   ├── providers.py
-│   │   └── schemas.py
-│   │
+│   │   ├── analyzer_service.py   # Use Case رئيسي
+│   │   ├── factory.py            # Factory لاختيار المزود
+│   │   ├── providers.py          # Mock + Gemini providers
+│   │   ├── prompt_builder.py     # بناء الـ prompt
+│   │   ├── schemas.py            # Pydantic models
+│   │   └── exceptions.py        # Custom exceptions
 │   ├── tests/
+│   │   ├── test_views.py
 │   │   ├── test_providers.py
 │   │   ├── test_schemas.py
-│   │   └── test_views.py
-│   │
-│   ├── urls.py
-│   └── views.py
-│
+│   │   └── test_gemini_normalization.py
+│   ├── views.py
+│   └── urls.py
 ├── config/
 │   ├── settings.py
-│   └── urls.py
-│
-├── data/
-│   └── sample_opportunities.json
-│
-├── static/
-│   └── analyzer/
-│       ├── css/style.css
-│       └── js/app.js
-│
-├── templates/
-│   └── analyzer/index.html
-│
-├── manage.py
-├── requirements.txt
+│   ├── urls.py
+│   └── wsgi.py
+├── templates/analyzer/index.html
+├── static/analyzer/
+│   ├── css/style.css
+│   └── js/app.js
+├── data/sample_opportunities.json
 ├── .env.example
-└── README.md
+├── .gitignore
+├── Procfile
+├── requirements.txt
+└── manage.py
 ```
 
 ---
 
-## 6. طريقة التشغيل محليا
+## 🚀 التشغيل محلياً
 
-### 1. استنساخ المشروع
+### المتطلبات الأساسية
+- Python 3.11+
+- مفتاح Gemini API (اختياري — يمكن التشغيل بـ `AI_PROVIDER=mock`)
 
-```bash
-git clone <ضع رابط المستودع هنا>
-cd foras_ai_analyzer
-```
-
-### 2. إنشاء بيئة افتراضية
+### الخطوات
 
 ```bash
+# 1. استنساخ المشروع
+git clone https://github.com/abdalrahmanshoshara-eng/foras-ai-analyzer.git
+cd foras-ai-analyzer
+
+# 2. إنشاء بيئة افتراضية
 python -m venv venv
-```
 
-### 3. تفعيل البيئة
-
-على Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-على macOS أو Linux:
-
-```bash
+# على Linux/Mac:
 source venv/bin/activate
-```
+# على Windows:
+.\venv\Scripts\activate
 
-### 4. تثبيت المتطلبات
-
-```bash
+# 3. تثبيت المتطلبات
 pip install -r requirements.txt
-```
 
-### 5. إنشاء ملف البيئة
-
-```bash
+# 4. إنشاء ملف .env
 cp .env.example .env
-```
+# عدّل .env وأضف مفتاح Gemini إذا أردت
 
-### 6. تشغيل قاعدة البيانات
-
-```bash
+# 5. تشغيل migrations
 python manage.py migrate
-```
 
-### 7. تشغيل السيرفر
+# 6. التحقق من سلامة الإعداد
+python manage.py check
 
-```bash
+# 7. تشغيل السيرفر
 python manage.py runserver
 ```
 
-ثم افتح المتصفح على:
-
-```text
-http://127.0.0.1:8000/
-```
+ثم افتح: `http://127.0.0.1:8000`
 
 ---
 
-## 7. تشغيل المشروع بدون API Key
+## 🔑 إعداد Gemini API
 
-الإعداد الافتراضي هو:
-
-```env
-AI_PROVIDER=mock
-```
-
-هذا الوضع يستخدم مزودا محليا بسيطا حتى يعمل المشروع مباشرة، وهذا مفيد للاختبار والعرض السريع.
-
----
-
-## 8. تشغيل المشروع باستخدام Gemini API
-
-غيّر ملف `.env` إلى:
+1. اذهب إلى [Google AI Studio](https://aistudio.google.com/app/apikey)
+2. أنشئ مفتاح API جديد
+3. أضفه في ملف `.env`:
 
 ```env
 AI_PROVIDER=gemini
-GEMINI_API_KEY=ضع_المفتاح_هنا
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_API_KEY=مفتاحك_هنا
+GEMINI_MODEL=gemini-2.5-flash-lite
+DJANGO_DEBUG=False
+DJANGO_SECRET_KEY=قيمة_سرية_طويلة
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
 ```
 
-ثم أعد تشغيل السيرفر:
+> **ملاحظة:** إذا أردت التجربة بدون مفتاح، استخدم `AI_PROVIDER=mock` وسيعمل المشروع بمزود وهمي محلي.
+
+لإنشاء `DJANGO_SECRET_KEY`:
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+---
+
+## 🧪 تشغيل الاختبارات
 
 ```bash
-python manage.py runserver
+python manage.py test --verbosity=2
 ```
 
----
-
-## 9. تشغيل الاختبارات
-
-```bash
-python manage.py test
+**نتيجة متوقعة:**
+```
+Ran 12 tests in 0.024s
+OK
 ```
 
-الاختبارات لا تحتاج إلى API Key لأنها تستخدم `MockAIProvider`.
+| ملف الاختبار | ما يختبره |
+|--------------|-----------|
+| `test_views.py` | API endpoints: home، analyze، حالات الخطأ |
+| `test_providers.py` | MockAIProvider واستخراج JSON |
+| `test_schemas.py` | Pydantic validation للمدخلات والمخرجات |
+| `test_gemini_normalization.py` | طبقة التطبيع لاستجابات Gemini |
 
 ---
 
-## 10. أفضل ممارسات التصميم المستخدمة
+## ☁️ النشر على Render
 
-### Service Layer Pattern
+### Build Command:
+```
+pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+```
 
-تم فصل منطق التحليل داخل `OpportunityAnalyzerService` بدلا من وضعه داخل الـ View.
+### Start Command:
+```
+gunicorn config.wsgi:application
+```
 
-### Provider Pattern
+### Environment Variables:
 
-تم فصل مزود الذكاء الاصطناعي خلف Interface عام، مما يسمح بتبديل Gemini إلى أي مزود آخر لاحقا.
-
-### Factory Pattern
-
-يوجد ملف `factory.py` مسؤول عن اختيار مزود الذكاء الاصطناعي بناء على متغير البيئة `AI_PROVIDER`.
-
-### Schema Validation
-
-استخدام Pydantic يضمن أن نتيجة الذكاء الاصطناعي منظمة ومطابقة للشكل المتوقع.
-
-### Thin Views
-
-الـ Views مسؤولة فقط عن استقبال الطلب وإرجاع الاستجابة، وليس عن تنفيذ منطق الذكاء الاصطناعي.
+| المفتاح | القيمة |
+|---------|--------|
+| `AI_PROVIDER` | `gemini` |
+| `GEMINI_API_KEY` | مفتاحك من Google AI Studio |
+| `GEMINI_MODEL` | `gemini-2.5-flash-lite` |
+| `DJANGO_DEBUG` | `False` |
+| `DJANGO_SECRET_KEY` | قيمة عشوائية طويلة |
+| `DJANGO_ALLOWED_HOSTS` | `.onrender.com,localhost,127.0.0.1` |
 
 ---
 
-## 11. كيف يعمل النظام؟
+## 💡 أمثلة استخدام
 
-1. المستخدم يكتب وصف الفرصة في الواجهة.
-2. JavaScript يرسل النص إلى endpoint:
-
-```text
+**طلب:**
+```json
 POST /api/analyze/
+{
+  "description": "تعلن جامعة أوروبية عن منحة لدراسة الطاقة المتجددة للطلاب الدوليين. يشترط إجادة اللغة الإنجليزية وتقديم خطاب دافع. الموعد النهائي: 31-01-2026."
+}
 ```
 
-3. Django يستقبل الطلب ويتأكد أن JSON صحيح.
-4. `OpportunityAnalyzerService` يتحقق من طول النص وصحته.
-5. `AIProvider` يحلل النص.
-6. النتيجة ترجع كـ JSON منظم.
-7. الواجهة تعرض النتيجة في بطاقة عربية واضحة.
-
----
-
-## 12. أمثلة على الاستخدام
-
-مثال نص فرصة:
-
-```text
-تعلن جامعة أوروبية عن منحة ممولة جزئيا لدراسة الماجستير في مجال الطاقة المتجددة والاستدامة للطلاب الدوليين. يشترط إجادة اللغة الإنجليزية وتقديم السيرة الذاتية وخطاب الدافع. الموعد النهائي: 15-03-2026.
-```
-
-مثال نتيجة مختصرة:
-
+**استجابة:**
 ```json
 {
-  "title_suggestion": "منحة في مجال الطاقة المتجددة",
-  "opportunity_type": "منحة",
-  "tags": ["منحة", "الطاقة المتجددة", "الطلاب"],
-  "deadline": "15-03-2026",
-  "urgency": "قريبة"
+  "ok": true,
+  "provider": "gemini",
+  "analysis": {
+    "title_suggestion": "منحة دراسية في الطاقة المتجددة للطلاب الدوليين",
+    "summary": "منحة بحثية تستهدف الطلاب الدوليين في مجال الطاقة المتجددة...",
+    "opportunity_type": "منحة",
+    "tags": ["منحة", "الطاقة المتجددة", "الطلاب الدوليون"],
+    "target_audience": ["الطلاب الجامعيون"],
+    "deadline": "31-01-2026",
+    "urgency": "قريبة",
+    "eligibility": ["إجادة اللغة الإنجليزية", "تقديم خطاب دافع"],
+    "application_steps": ["تجهيز الأوراق", "التقديم عبر الرابط الرسمي"],
+    "why_relevant": "تناسب جمهور فرص خضراء لأنها تفتح باب التعليم العالي...",
+    "confidence": 88
+  }
 }
 ```
 
 ---
 
-## 13. أفكار تطوير لاحقة
+## 🔒 ملاحظات الأمان
 
-- حفظ نتائج التحليل في قاعدة البيانات.
-- إضافة لوحة تحكم للمحررين.
-- إضافة مراجعة بشرية قبل اعتماد النتيجة.
-- دعم تصدير النتيجة كـ CSV أو JSON.
-- ربط الميزة بنظام بحث دلالي لاحقا.
-- إضافة سجل لكل فرصة تم تحليلها.
+- ملف `.env` **لا يُرفع** على GitHub أبداً (محمي بـ `.gitignore`)
+- `GEMINI_API_KEY` يُقرأ فقط من متغيرات البيئة، لا يظهر في الكود
+- `DEBUG=False` إلزامي في الإنتاج
+- `SECRET_KEY` يجب أن تكون قيمة فريدة ولا تُشارك مطلقاً
 
 ---
 
-## 14. ملاحظة مهمة
+## 🔗 الروابط
 
-هذا المشروع صمم ليكون صغيرا، واضحا، وسهل الشرح في مقابلة أو تقييم تقني. الهدف ليس بناء منصة كاملة، بل بناء ميزة AI عملية ومتكاملة داخل Web App كما هو مطلوب في المهمة.
+- **GitHub:** https://github.com/abdalrahmanshoshara-eng/foras-ai-analyzer
+- **Live Demo:** *(سيُضاف بعد النشر على Render)*
